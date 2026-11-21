@@ -15,6 +15,7 @@ class ProjectFormRecordingUnitMultiSelector extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     this.isRequired = false,
+    this.maxSelections,
   });
 
   final ProjectFormField field;
@@ -22,6 +23,9 @@ class ProjectFormRecordingUnitMultiSelector extends StatefulWidget {
   final List<RecordingUnitOption> selected;
   final ValueChanged<List<RecordingUnitOption>> onChanged;
   final bool isRequired;
+
+  /// `1` = sélection unique (`SELECT_ONE_RECORDING_UNIT`) ; `null` = illimité.
+  final int? maxSelections;
 
   @override
   State<ProjectFormRecordingUnitMultiSelector> createState() =>
@@ -105,6 +109,11 @@ class ProjectFormRecordingUnitMultiSelectorState
   ) {
     if (selected) {
       if (_isSelected(option)) return widget.selected;
+      final max = widget.maxSelections;
+      if (max == 1) return [option];
+      if (max != null && widget.selected.length >= max) {
+        return [...widget.selected.skip(widget.selected.length - max + 1), option];
+      }
       return [...widget.selected, option];
     }
     return widget.selected
@@ -121,7 +130,9 @@ class ProjectFormRecordingUnitMultiSelectorState
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return 'Sélectionnez au moins une UE';
+                return widget.maxSelections == 1
+                    ? 'Sélectionnez une UE'
+                    : 'Sélectionnez au moins une UE';
               }
               return null;
             }

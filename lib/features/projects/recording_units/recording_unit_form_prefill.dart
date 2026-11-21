@@ -87,6 +87,7 @@ abstract final class RecordingUnitFormPrefill {
         case ProjectAnswerType.text:
         case ProjectAnswerType.integer:
         case ProjectAnswerType.decimal:
+        case ProjectAnswerType.geometry:
           final text = _textValue(
             state: state,
             field: field,
@@ -180,6 +181,21 @@ abstract final class RecordingUnitFormPrefill {
           if (units.isNotEmpty) {
             state.recordingUnitMultiValues[field.key] = units;
           }
+        case ProjectAnswerType.selectMultipleStratigraphy:
+        case ProjectAnswerType.selectMultipleSpecimen:
+        case ProjectAnswerType.selectMultipleContainer:
+        case ProjectAnswerType.selectOneRecordingUnit:
+          if (state.recordingUnits(field.key).isNotEmpty) continue;
+          final linked = RecordingUnitOption.listFromCurrentValue(
+            _rawValue(binding: binding, recordingUnit: ru, entry: entry),
+          );
+          if (linked.isNotEmpty) {
+            state.recordingUnitMultiValues[field.key] =
+                field.normalizedType ==
+                        ProjectAnswerType.selectOneRecordingUnit
+                    ? linked.take(1).toList(growable: false)
+                    : linked;
+          }
         default:
           break;
       }
@@ -205,6 +221,15 @@ abstract final class RecordingUnitFormPrefill {
 
     if (binding == 'name') {
       return _string(recordingUnit['name']) ?? _string(entry?.currentValue);
+    }
+
+    // GEOMETRY : la réponse API est en WKT ; `recordingUnit.geom` peut être un GeoJSON.
+    if (field.isGeometryInput || binding == 'geom') {
+      final fromAnswer = _string(entry?.currentValue);
+      if (fromAnswer != null) return fromAnswer;
+      final rawGeom = binding != null ? recordingUnit[binding] : null;
+      if (rawGeom is String) return _string(rawGeom);
+      return null;
     }
 
     if (binding != null && binding.isNotEmpty) {

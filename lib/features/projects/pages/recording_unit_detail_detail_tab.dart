@@ -402,6 +402,34 @@ class _RecordingUnitDetailDetailTabState
     return row.value.contains('\n');
   }
 
+  List<Widget> _detailRows(List<RecordingUnitDetailRow> rows) {
+    final out = <Widget>[];
+    var firstSection = true;
+    for (final row in rows) {
+      if (row.isSection) {
+        out.add(
+          SiamoisFormSectionHeader(
+            title: row.label,
+            isFirst: firstSection,
+          ),
+        );
+        firstSection = false;
+      } else {
+        out.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: ProjectFormReadOnlyField(
+              label: row.label,
+              value: row.value,
+              multiline: _isMultiline(row),
+            ),
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -433,19 +461,7 @@ class _RecordingUnitDetailDetailTabState
             ),
           )
         else
-          ...rows.map((row) {
-            if (row.isSection) {
-              return SiamoisFormSectionHeader(title: row.label);
-            }
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: ProjectFormReadOnlyField(
-                label: row.label,
-                value: row.value,
-                multiline: _isMultiline(row),
-              ),
-            );
-          }),
+          ..._detailRows(rows),
         if (_showHierarchySection) ...[
           const SizedBox(height: 16),
           if (_hierarchy == null)

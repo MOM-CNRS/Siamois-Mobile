@@ -27,6 +27,12 @@ abstract final class ProjectAnswerType {
       'SELECT_MULTIPLE_SPATIAL_UNIT_TREE';
   static const selectOneSpatialUnit = 'SELECT_ONE_SPATIAL_UNIT';
   static const selectMultipleRecordingUnit = 'SELECT_MULTIPLE_RECORDING_UNIT';
+  static const selectOneRecordingUnit = 'SELECT_ONE_RECORDING_UNIT';
+  static const selectMultipleStratigraphy = 'SELECT_MULTIPLE_STRATIGRAPHY';
+  static const selectMultipleSpecimen = 'SELECT_MULTIPLE_SPECIMEN';
+  static const selectMultipleContainer = 'SELECT_MULTIPLE_CONTAINER';
+  static const geometry = 'GEOMETRY';
+  static const selectOneDocument = 'SELECT_ONE_DOCUMENT';
   static const selectOnePerson = 'SELECT_ONE_PERSON';
   static const selectMultiplePerson = 'SELECT_MULTIPLE_PERSON';
 
@@ -56,6 +62,7 @@ class ProjectFormField {
     this.fieldCode,
     this.isSystemField = false,
     this.isRequired = false,
+    this.readOnly = false,
     this.defaultUnitId,
     this.unitSymbol = 'm',
   });
@@ -72,6 +79,9 @@ class ProjectFormField {
   /// Obligatoire : `isRequired` / `required` dans `fields`, ou `valueBinding` métier.
   final bool isRequired;
 
+  /// Champ système en lecture seule (`FieldResource.readOnly`), ex. stratigraphie.
+  final bool readOnly;
+
   final int? defaultUnitId;
   final String unitSymbol;
 
@@ -80,7 +90,8 @@ class ProjectFormField {
   bool get isTextInput =>
       normalizedType == ProjectAnswerType.text ||
       normalizedType == ProjectAnswerType.integer ||
-      normalizedType == ProjectAnswerType.decimal;
+      normalizedType == ProjectAnswerType.decimal ||
+      normalizedType == ProjectAnswerType.geometry;
 
   bool get isIntegerInput => normalizedType == ProjectAnswerType.integer;
 
@@ -91,8 +102,25 @@ class ProjectFormField {
   bool get isMeasurementInput =>
       normalizedType == ProjectAnswerType.measurement;
 
+  bool get isGeometryInput => normalizedType == ProjectAnswerType.geometry;
+
   bool get isRecordingUnitMultiInput =>
       normalizedType == ProjectAnswerType.selectMultipleRecordingUnit;
+
+  bool get isRecordingUnitSingleInput =>
+      normalizedType == ProjectAnswerType.selectOneRecordingUnit;
+
+  bool get isStratigraphyMultiInput =>
+      normalizedType == ProjectAnswerType.selectMultipleStratigraphy;
+
+  /// Mobilier / contenants : multi-liens en lecture seule (pas de sélecteur mobile).
+  bool get isLinkedResourceMultiReadOnly =>
+      normalizedType == ProjectAnswerType.selectMultipleSpecimen ||
+      normalizedType == ProjectAnswerType.selectMultipleContainer ||
+      isStratigraphyMultiInput;
+
+  bool get isDocumentSingleInput =>
+      normalizedType == ProjectAnswerType.selectOneDocument;
 
   bool get isPersonSingleInput =>
       normalizedType == ProjectAnswerType.selectOnePerson;
@@ -171,10 +199,13 @@ class ProjectFormField {
     }
 
     final valueBinding = (map['valueBinding'] as String?)?.trim();
+    final answerType =
+        (map['answerType'] as String?) ?? ProjectAnswerType.text;
+    final normalized = ProjectAnswerType.normalize(answerType);
     return ProjectFormField(
       key: key,
       fieldId: fieldId,
-      answerType: (map['answerType'] as String?) ?? ProjectAnswerType.text,
+      answerType: answerType,
       label: label,
       hint: (map['hint'] as String?)?.trim(),
       valueBinding: valueBinding,
@@ -182,6 +213,12 @@ class ProjectFormField {
       isSystemField: map['isSystemField'] == true,
       isRequired:
           _isRequiredFromApiMap(map) || _isRequiredByValueBinding(valueBinding),
+      readOnly: map['readOnly'] == true ||
+          normalized == ProjectAnswerType.selectMultipleStratigraphy ||
+          normalized == ProjectAnswerType.selectMultipleSpecimen ||
+          normalized == ProjectAnswerType.selectMultipleContainer ||
+          (valueBinding == 'recordingUnitList' &&
+              normalized == ProjectAnswerType.selectMultipleRecordingUnit),
       defaultUnitId: defaultUnitId,
       unitSymbol: unitSymbol,
     );
@@ -336,6 +373,46 @@ class SpatialUnitOption {
   }
 }
 
+/// Document (`SELECT_ONE_DOCUMENT`, ex. document de géoréférencement).
+class DocumentOption {
+  const DocumentOption({
+    required this.id,
+    required this.label,
+    this.subtitle,
+  });
+
+  final String id;
+  final String label;
+  final String? subtitle;
+
+  String get display => label;
+
+  static DocumentOption? fromDynamic(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is num) {
+      final id = raw.toInt().toString();
+      return DocumentOption(id: id, label: 'Document $id');
+    }
+    if (raw is String) {
+      final s = raw.trim();
+      if (s.isEmpty) return null;
+      return DocumentOption(id: s, label: 'Document $s');
+    }
+    if (raw is! Map) return null;
+    final map = Map<String, dynamic>.from(raw);
+    final id = (map['resourceId'] ?? map['id'])?.toString().trim();
+    if (id == null || id.isEmpty) return null;
+    final label = (map['label'] ?? map['title'] ?? map['fileName'] ?? map['name'])
+            ?.toString()
+            .trim();
+    return DocumentOption(
+      id: id,
+      label: (label != null && label.isNotEmpty) ? label : 'Document $id',
+      subtitle: (map['fileName'] ?? map['mimeType'])?.toString().trim(),
+    );
+  }
+}
+
 /// Corps de requête `PATCH /api/v1/projects/{id}`.
 class ProjectPatchPayload {
   const ProjectPatchPayload({
@@ -429,6 +506,7 @@ class ProjectFormState {
   final Map<String, List<SpatialUnitOption>> spatialMultiValues = {};
   final Map<String, FormMeasurementValue> measurementValues = {};
   final Map<String, List<RecordingUnitOption>> recordingUnitMultiValues = {};
+  final Map<String, DocumentOption?> documentSingleValues = {};
   final Map<String, PersonOption?> personSingleValues = {};
   final Map<String, List<PersonOption>> personMultiValues = {};
 
@@ -451,6 +529,8 @@ class ProjectFormState {
   PersonOption? person(String key) => personSingleValues[key];
 
   List<PersonOption> persons(String key) => personMultiValues[key] ?? const [];
+
+  DocumentOption? document(String key) => documentSingleValues[key];
 
   List<int> conceptMulti(String key) => conceptMultiValues[key] ?? const [];
 
@@ -516,6 +596,7 @@ class ProjectFormState {
       final binding = field.valueBinding;
       switch (field.normalizedType) {
         case ProjectAnswerType.text:
+        case ProjectAnswerType.geometry:
           final v = text(field.key)?.trim() ?? '';
           if (binding == 'name') {
             name = v;
@@ -555,6 +636,18 @@ class ProjectFormState {
             } else {
               fieldAnswers['${field.fieldId}'] = conceptId;
             }
+          }
+        case ProjectAnswerType.selectMultiple:
+        case ProjectAnswerType.selectMultiplePhase:
+          final conceptIds = conceptMulti(field.key);
+          if (conceptIds.isNotEmpty) {
+            fieldAnswers['${field.fieldId}'] = conceptIds;
+          }
+        case ProjectAnswerType.selectOneDocument:
+          final doc = document(field.key);
+          if (doc != null) {
+            final numericId = int.tryParse(doc.id);
+            fieldAnswers['${field.fieldId}'] = numericId ?? doc.id;
           }
         case ProjectAnswerType.selectOneActionCode:
         case ProjectAnswerType.selectOneSpatialUnit:

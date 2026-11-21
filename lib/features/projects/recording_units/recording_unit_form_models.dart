@@ -15,6 +15,7 @@ extension RecordingUnitFormPayload on ProjectFormState {
 
       switch (field.normalizedType) {
         case ProjectAnswerType.text:
+        case ProjectAnswerType.geometry:
           final v = text(field.key)?.trim() ?? '';
           if (v.isNotEmpty) {
             fieldAnswers['${field.fieldId}'] = v;

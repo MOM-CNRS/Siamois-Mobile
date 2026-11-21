@@ -89,6 +89,8 @@ class RecordingUnitOption {
     if (raw is List) return raw;
     if (raw is! Map) return null;
     final map = Map<String, dynamic>.from(raw);
+    final values = map['values'];
+    if (values is List) return values;
     final data = map['data'];
     if (data is List) return data;
     if (data is Map) return [data];
@@ -136,6 +138,7 @@ class RecordingUnitOption {
     final full = _string(map['fullIdentifier']);
     final short = _string(map['identifier']);
     final resourceId = _string(map['resourceId']);
+    final apiLabel = _string(map['label']);
     final key = resourceId ?? full ?? short ?? numericId?.toString();
     if (key == null || key.isEmpty) return null;
 
@@ -147,14 +150,30 @@ class RecordingUnitOption {
         typeLabel = _string(data['label']) ?? _string(data['name']);
       }
     }
+    typeLabel ??= _qualifierLabel(map['qualifier']);
 
     return RecordingUnitOption(
       key: key,
-      label: full ?? short ?? key,
+      label: full ?? short ?? apiLabel ?? key,
       numericId: numericId,
       identifier: short,
       typeLabel: typeLabel,
     );
+  }
+
+  /// Libellé du concept de relation stratigraphique (`ResourceRef.qualifier`).
+  static String? _qualifierLabel(dynamic raw) {
+    if (raw is! Map) return null;
+    final qualifier = Map<String, dynamic>.from(raw);
+    final concept = qualifier['concept'];
+    if (concept is Map) {
+      final label = _string(concept['label']);
+      if (label != null) {
+        final uncertain = qualifier['uncertain'] == true;
+        return uncertain ? '$label (incertain)' : label;
+      }
+    }
+    return _string(qualifier['position']);
   }
 
   Map<String, dynamic> toFieldAnswerJson() {

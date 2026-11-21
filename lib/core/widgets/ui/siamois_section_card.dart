@@ -97,48 +97,90 @@ class SiamoisSectionCard extends StatelessWidget {
   }
 }
 
-/// Titre de section dans les formulaires.
+/// Titre de section dans les formulaires — sépare clairement chaque bloc.
 class SiamoisFormSectionHeader extends StatelessWidget {
   const SiamoisFormSectionHeader({
     super.key,
     required this.title,
+    this.isFirst = false,
   });
 
   final String title;
+
+  /// Réduit l’espace au-dessus du premier bloc d’un formulaire.
+  final bool isFirst;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final kind = SiamoisEntityScope.maybeOf(context);
+    final accent = kind?.color ?? SiamoisColors.accent;
+    final wash = kind?.container ?? SiamoisColors.accentMuted;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Row(
+      padding: EdgeInsets.only(
+        top: isFirst ? SiamoisSpacing.xs : SiamoisSpacing.xl,
+        bottom: SiamoisSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            width: 3,
-            height: 18,
+            padding: const EdgeInsets.fromLTRB(
+              SiamoisSpacing.sm,
+              SiamoisSpacing.sm,
+              SiamoisSpacing.md,
+              SiamoisSpacing.sm,
+            ),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: kind == null
-                    ? const [SiamoisColors.accentLight, SiamoisColors.accent]
-                    : [kind.color.withValues(alpha: 0.6), kind.color],
-              ),
-              borderRadius: BorderRadius.circular(2),
+              color: wash.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(SiamoisSpacing.radiusMd),
+              border: Border.all(color: SiamoisColors.borderSubtle),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: SiamoisSpacing.sm),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: SiamoisColors.primaryDark,
+                      letterSpacing: 0.15,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: SiamoisColors.primaryDark,
-                letterSpacing: 0.2,
+          const SizedBox(height: SiamoisSpacing.sm),
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 2,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
+              Expanded(
+                child: Container(
+                  height: 1,
+                  margin: const EdgeInsets.only(left: 0),
+                  color: SiamoisColors.border.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
           ),
         ],
       ),

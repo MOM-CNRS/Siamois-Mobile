@@ -21,11 +21,15 @@ class ProjectDetailFicheTab extends StatelessWidget {
   final Map<String, List<ConceptOption>> vocabByCode;
 
   bool _isMultiline(ProjectFormField field, String? value) {
-    if (field.normalizedType ==
-        ProjectAnswerType.selectMultipleSpatialUnitTree) {
-      return true;
+    switch (field.normalizedType) {
+      case ProjectAnswerType.selectMultipleSpatialUnitTree:
+      case ProjectAnswerType.selectMultiple:
+      case ProjectAnswerType.selectMultiplePhase:
+      case ProjectAnswerType.selectMultipleRecordingUnit:
+        return true;
+      default:
+        return (value ?? '').contains('\n');
     }
-    return (value ?? '').contains('\n');
   }
 
   @override
@@ -40,21 +44,19 @@ class ProjectDetailFicheTab extends StatelessWidget {
         SiamoisSpacing.xxl,
       ),
       children: [
-        ...definition.panelsWithoutCodeField().map(
-              (panel) => ProjectFormPanelSection(
-                panel: panel,
-                fieldBuilder: (slot) {
-                  final field = slot.field;
-                  final value = mapper.displayValue(field);
-                  return ProjectFormReadOnlyField(
-                    label: field.label,
-                    value: value,
-                    hint: field.hint,
-                    multiline: _isMultiline(field, value),
-                  );
-                },
-              ),
-            ),
+        ...ProjectFormPanelSection.buildList(
+          panels: definition.panelsWithoutCodeField(),
+          fieldBuilder: (slot) {
+            final field = slot.field;
+            final value = mapper.displayValue(field);
+            return ProjectFormReadOnlyField(
+              label: field.label,
+              value: value,
+              hint: field.hint,
+              multiline: _isMultiline(field, value),
+            );
+          },
+        ),
       ],
     );
   }

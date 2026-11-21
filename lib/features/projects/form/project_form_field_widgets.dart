@@ -16,12 +16,14 @@ class ProjectFormTextInput extends StatelessWidget {
     required this.controller,
     this.validator,
     this.isRequired,
+    this.maxLines = 1,
   });
 
   final ProjectFormField field;
   final TextEditingController controller;
   final String? Function(String?)? validator;
   final bool? isRequired;
+  final int maxLines;
 
   bool get _required => isRequired ?? field.isRequired;
 
@@ -30,19 +32,24 @@ class ProjectFormTextInput extends StatelessWidget {
     final isInteger = field.isIntegerInput;
     final isDecimal = field.isDecimalInput;
     final isNumber = isInteger || isDecimal;
+    final isGeometry = field.isGeometryInput;
 
     return TextFormField(
       controller: controller,
       decoration: SiamoisFieldDecoration.forField(
         label: field.label,
-        hint: field.hint,
+        hint: field.hint ??
+            (isGeometry
+                ? 'WKT ou EWKT, ex. POINT (652000 6862000)'
+                : null),
         isRequired: _required,
       ),
+      maxLines: isGeometry ? (maxLines < 2 ? 3 : maxLines) : maxLines,
       keyboardType: isDecimal
           ? const TextInputType.numberWithOptions(decimal: true, signed: true)
           : isInteger
               ? TextInputType.number
-              : TextInputType.text,
+              : (isGeometry ? TextInputType.multiline : TextInputType.text),
       inputFormatters: isInteger
           ? [FilteringTextInputFormatter.digitsOnly]
           : isDecimal

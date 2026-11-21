@@ -360,7 +360,7 @@ class RecordingUnitFormFieldEntry {
   }
 }
 
-/// Mobilier / find (`GET /api/v1/recording-units/{id}/mobiliers`).
+/// Mobilier / find (`GET /api/v1/recording-units/{id}/finds`).
 class MobilierItem {
   const MobilierItem({
     required this.id,

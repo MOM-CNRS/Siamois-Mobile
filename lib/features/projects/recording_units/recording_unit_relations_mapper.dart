@@ -36,13 +36,16 @@ abstract final class RecordingUnitRelationsMapper {
   }
 
   static RecordingUnitOption? _optionFromRef(Map<String, dynamic> ref) {
-    final numericId = _parseInt(ref['resourceId']);
-    final label = _string(ref['label']);
-    final key = label ?? (numericId != null ? '$numericId' : null);
+    final numericId = _parseInt(ref['resourceId'] ?? ref['id']);
+    final label = _string(ref['label']) ??
+        _string(ref['fullIdentifier']) ??
+        _string(ref['identifier']);
+    final key =
+        (numericId != null ? '$numericId' : null) ?? label;
     if (key == null) return null;
     return RecordingUnitOption(
       key: key,
-      label: key,
+      label: label ?? key,
       numericId: numericId,
       identifier: label,
     );

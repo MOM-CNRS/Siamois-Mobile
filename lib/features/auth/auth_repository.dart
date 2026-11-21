@@ -1295,7 +1295,7 @@ class AuthRepository {
     return '$normalizedBase$normalizedRel';
   }
 
-  /// Télécharge le binaire d’un document (`GET /api/v1/documents/{id}`).
+  /// Télécharge le binaire d’un document (`GET /api/v1/documents/{id}/file`).
   Future<Uint8List> downloadDocumentBytes({
     required String resourceId,
   }) async {
@@ -1306,7 +1306,7 @@ class AuthRepository {
     }
 
     final base = _dio.options.baseUrl.trim();
-    final uri = Uri.parse('$base/api/v1/documents/$id');
+    final uri = Uri.parse('$base/api/v1/documents/$id/file');
 
     if (kDebugMode) {
       debugPrint('[Siamois] GET (binary) $uri');
@@ -1352,7 +1352,7 @@ class AuthRepository {
     }
   }
 
-  /// Télécharge le fichier via `GET /api/v1/documents/{resourceId}` (authentifié).
+  /// Télécharge le fichier via `GET /api/v1/documents/{resourceId}/file`.
   Future<File> downloadDocumentToTempFile({
     required String resourceId,
     required String suggestedFileName,

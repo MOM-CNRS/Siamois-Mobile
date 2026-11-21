@@ -1,5 +1,6 @@
 import '../vocabulary_models.dart';
 import 'project_form_models.dart';
+import 'recording_unit_option.dart';
 
 /// Extrait les valeurs affichables d’un projet API pour chaque champ du formulaire.
 class ProjectDetailMapper {
@@ -46,6 +47,15 @@ class ProjectDetailMapper {
             _localisationPrincipal();
       case 'spatialContext':
         return _spatialContextDisplay();
+      case 'georeferencingDocument':
+        return DocumentOption.fromDynamic(_project['georeferencingDocument'])
+            ?.display;
+      case 'recordingUnitList':
+        return _recordingUnitsDisplay(_project['recordingUnitList'] ??
+            _project['recordingUnits']);
+      case 'geom':
+        return _geometryDisplay(_project['geom']) ??
+            _geometryDisplay(_answerRaw(field));
       default:
         return null;
     }
@@ -58,6 +68,9 @@ class ProjectDetailMapper {
           return _categoryDisplay(field);
         }
         return _conceptFieldDisplay(field);
+      case ProjectAnswerType.selectMultiple:
+      case ProjectAnswerType.selectMultiplePhase:
+        return _conceptListDisplay(field) ?? _fromFieldAnswers(field);
       case ProjectAnswerType.selectOneActionCode:
         return _asString(_project['codeOperationArcheologique']) ??
             _fromFieldAnswers(field);
@@ -66,6 +79,17 @@ class ProjectDetailMapper {
             _localisationPrincipal();
       case ProjectAnswerType.selectMultipleSpatialUnitTree:
         return _spatialContextDisplay();
+      case ProjectAnswerType.selectOneDocument:
+        return DocumentOption.fromDynamic(
+              _project[field.valueBinding ?? ''] ??
+                  _answerRaw(field),
+            )?.display ??
+            _fromFieldAnswers(field);
+      case ProjectAnswerType.selectMultipleRecordingUnit:
+        return _recordingUnitsDisplay(
+              _project[field.valueBinding ?? ''] ?? _answerRaw(field),
+            ) ??
+            _fromFieldAnswers(field);
       case ProjectAnswerType.dateTime:
         if (field.valueBinding == 'beginDate') {
           return _formatDateTime(_project['beginDate']);
@@ -82,21 +106,113 @@ class ProjectDetailMapper {
           return _asString(_project['identifier']);
         }
         return null;
+      case ProjectAnswerType.geometry:
+        return _geometryDisplay(_answerRaw(field)) ??
+            _geometryDisplay(
+              field.valueBinding != null
+                  ? _project[field.valueBinding!]
+                  : null,
+            ) ??
+            _fromFieldAnswers(field);
       default:
         return null;
     }
   }
 
+  String? _geometryDisplay(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is String) {
+      final s = raw.trim();
+      return s.isEmpty ? null : s;
+    }
+    if (raw is Map) {
+      // Réponse texte WKT dans une enveloppe, ou GeoJSON non affiché tel quel.
+      final value = raw['value'] ?? raw['wkt'] ?? raw['geomWkt'];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+      return null;
+    }
+    return null;
+  }
+
+  Object? _answerRaw(ProjectFormField field) {
+    for (final bag in [_project['answers'], _project['fieldAnswers']]) {
+      if (bag is! Map) continue;
+      final raw = bag['${field.fieldId}'] ?? bag[field.fieldId];
+      if (raw != null) return raw;
+    }
+    return null;
+  }
+
   String? _fromFieldAnswers(ProjectFormField field) {
-    final answers = _project['fieldAnswers'];
-    if (answers is! Map) return null;
-    final raw = answers['${field.fieldId}'];
+    final raw = _answerRaw(field);
     if (raw == null) return null;
     if (raw is List) {
-      return raw.map((e) => e.toString()).join('\n');
+      return raw
+          .map((e) {
+            final doc = DocumentOption.fromDynamic(e);
+            if (doc != null) return doc.display;
+            final unit = RecordingUnitOption.fromDynamic(e);
+            if (unit != null) return unit.display;
+            if (e is Map) {
+              return (e['label'] ?? e['name'] ?? e['title'] ?? e).toString();
+            }
+            return e.toString();
+          })
+          .where((s) => s.trim().isNotEmpty)
+          .join('\n');
     }
+    final doc = DocumentOption.fromDynamic(raw);
+    if (doc != null) return doc.display;
     final text = raw.toString().trim();
     return text.isEmpty ? null : text;
+  }
+
+  String? _recordingUnitsDisplay(dynamic raw) {
+    final units = RecordingUnitOption.listFromCurrentValue(raw);
+    if (units.isEmpty) return null;
+    return units.map((u) => u.display).join('\n');
+  }
+
+  String? _conceptListDisplay(ProjectFormField field) {
+    final raw = _answerRaw(field) ??
+        (field.valueBinding != null ? _project[field.valueBinding!] : null);
+    if (raw == null) return null;
+    final entries = raw is List ? raw : [raw];
+    final labels = <String>[];
+    for (final entry in entries) {
+      final id = _conceptId(entry);
+      if (id != null && _vocabByCode != null) {
+        final options = _formStateConcepts(field);
+        final match = options.where((o) => o.id == id).map((o) => o.label);
+        if (match.isNotEmpty) {
+          labels.add(match.first);
+          continue;
+        }
+      }
+      if (entry is Map) {
+        final label = (entry['label'] ?? entry['name'] ?? entry['title'])
+            ?.toString()
+            .trim();
+        if (label != null && label.isNotEmpty) {
+          labels.add(label);
+          continue;
+        }
+      }
+      final s = entry.toString().trim();
+      if (s.isNotEmpty) labels.add(s);
+    }
+    return labels.isEmpty ? null : labels.join('\n');
+  }
+
+  List<ConceptOption> _formStateConcepts(ProjectFormField field) {
+    final vocab = _vocabByCode;
+    if (vocab == null) return const [];
+    final code = field.fieldCode?.trim();
+    if (code != null && code.isNotEmpty) {
+      final options = ConceptOption.optionsForFieldCode(vocab, code);
+      if (options.isNotEmpty) return options;
+    }
+    return const [];
   }
 
   String? _spatialContextDisplay() {

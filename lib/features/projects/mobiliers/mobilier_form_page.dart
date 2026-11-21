@@ -488,11 +488,17 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
       case ProjectAnswerType.selectMultipleSpatialUnitTree:
         final list = _formState.spatialMultiValues[field.key] ?? const [];
         return list.map((e) => e.display).join('\n');
+      case ProjectAnswerType.selectOneRecordingUnit:
       case ProjectAnswerType.selectMultipleRecordingUnit:
+      case ProjectAnswerType.selectMultipleStratigraphy:
+      case ProjectAnswerType.selectMultipleSpecimen:
+      case ProjectAnswerType.selectMultipleContainer:
         return _formState
             .recordingUnits(field.key)
             .map((e) => e.display)
             .join('\n');
+      case ProjectAnswerType.geometry:
+        return _formState.text(field.key);
       case ProjectAnswerType.selectOnePerson:
         return PersonOption.resolveDisplay(
           _formState.person(field.key),
@@ -536,6 +542,7 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return ProjectFormTextInput(
           field: field,
           controller: _textController(field),
@@ -579,6 +586,7 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
               setState(() => _formState.conceptValues[field.key] = v),
         );
       case ProjectAnswerType.selectMultiple:
+      case ProjectAnswerType.selectMultiplePhase:
         final multiOptions = _formState.conceptsForField(field, _vocabByCode);
         return ProjectFormConceptMultiSelector(
           field: field,
@@ -615,6 +623,7 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
           onCreateNew: _createSpatial,
         );
       case ProjectAnswerType.selectMultipleRecordingUnit:
+      case ProjectAnswerType.selectOneRecordingUnit:
         if (_projectId == null || _projectId!.trim().isEmpty) {
           return ProjectFormReadOnlyField(
             label: field.label,
@@ -632,6 +641,19 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
             () => _formState.recordingUnitMultiValues[field.key] = list,
           ),
           isRequired: slot.isRequired,
+          maxSelections: field.isRecordingUnitSingleInput ? 1 : null,
+        );
+      case ProjectAnswerType.selectMultipleStratigraphy:
+      case ProjectAnswerType.selectMultipleSpecimen:
+      case ProjectAnswerType.selectMultipleContainer:
+        final linked = _formState.recordingUnits(field.key);
+        return ProjectFormReadOnlyField(
+          label: field.label,
+          value: linked.isEmpty
+              ? null
+              : linked.map((e) => e.display).join('\n'),
+          multiline: linked.length > 1,
+          hint: field.hint,
         );
       case ProjectAnswerType.selectOnePerson:
         if (orgId == null) return const SizedBox.shrink();
@@ -781,11 +803,9 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
                           ),
                         ],
                         if (widget.isCreate) const SizedBox(height: 20),
-                        ..._definition!.panels.map(
-                          (panel) => ProjectFormPanelSection(
-                            panel: panel,
-                            fieldBuilder: _buildField,
-                          ),
+                        ...ProjectFormPanelSection.buildList(
+                          panels: _definition!.panels,
+                          fieldBuilder: _buildField,
                         ),
                       ],
                     ),

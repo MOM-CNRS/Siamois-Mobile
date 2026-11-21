@@ -15,6 +15,7 @@ import '../form/project_form_models.dart';
 import '../form/person_directory_store.dart';
 import '../form/person_option.dart';
 import '../form/project_form_person_widgets.dart';
+import '../form/project_form_readonly_widgets.dart';
 import '../form/project_form_recording_unit_multi_selector.dart';
 import '../form/recording_unit_option.dart';
 import '../form/project_form_panel_section.dart';
@@ -423,6 +424,9 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
       _spatialActions.createNew(context);
 
   bool _isSlotRequired(ProjectFormFieldSlot slot) {
+    if (slot.field.readOnly || slot.field.isLinkedResourceMultiReadOnly) {
+      return false;
+    }
     if (RecordingUnitHierarchy.isHierarchyRelationField(
       label: slot.field.label,
       valueBinding: slot.field.valueBinding,
@@ -433,6 +437,22 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
       return false;
     }
     return slot.isRequired;
+  }
+
+  Widget _buildLinkedResourcesReadOnly(
+    ProjectFormField field, {
+    String? emptyHint,
+  }) {
+    final selected = _formState.recordingUnits(field.key);
+    final value = selected.isEmpty
+        ? null
+        : selected.map((e) => e.display).join('\n');
+    return ProjectFormReadOnlyField(
+      label: field.label,
+      value: value,
+      multiline: selected.length > 1,
+      hint: field.hint ?? emptyHint,
+    );
   }
 
   Widget _buildTypeDropdown({ProjectFormField? field}) {
@@ -464,6 +484,7 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return ProjectFormTextInput(
           field: field,
           controller: _textController(field),
@@ -495,6 +516,34 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
             () => _formState.recordingUnitMultiValues[field.key] = list,
           ),
           isRequired: _isSlotRequired(slot),
+        );
+      case ProjectAnswerType.selectOneRecordingUnit:
+        return ProjectFormRecordingUnitMultiSelector(
+          key: _recordingUnitMultiKey(field.key),
+          field: field,
+          loadOptions: _loadRecordingUnitOptions,
+          selected: _formState.recordingUnits(field.key),
+          onChanged: (list) => setState(
+            () => _formState.recordingUnitMultiValues[field.key] = list,
+          ),
+          isRequired: _isSlotRequired(slot),
+          maxSelections: 1,
+        );
+      case ProjectAnswerType.selectMultipleStratigraphy:
+        return _buildLinkedResourcesReadOnly(
+          field,
+          emptyHint:
+              'Disponible après création via les relations stratigraphiques.',
+        );
+      case ProjectAnswerType.selectMultipleSpecimen:
+        return _buildLinkedResourcesReadOnly(
+          field,
+          emptyHint: 'Les mobiliers liés apparaissent après création.',
+        );
+      case ProjectAnswerType.selectMultipleContainer:
+        return _buildLinkedResourcesReadOnly(
+          field,
+          emptyHint: 'Les contenants liés apparaissent après création.',
         );
       case ProjectAnswerType.dateTime:
         return ProjectFormDateInput(
@@ -615,11 +664,9 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
             _buildTypeDropdown(),
             const SizedBox(height: 16),
           ],
-          ...definition.panels.map(
-            (panel) => ProjectFormPanelSection(
-              panel: panel,
-              fieldBuilder: _buildField,
-            ),
+          ...ProjectFormPanelSection.buildList(
+            panels: definition.panels,
+            fieldBuilder: _buildField,
           ),
         ],
       ),

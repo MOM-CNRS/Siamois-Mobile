@@ -561,6 +561,9 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
       _spatialActions.createNew(context);
 
   bool _isSlotRequired(ProjectFormFieldSlot slot) {
+    if (slot.field.readOnly || slot.field.isLinkedResourceMultiReadOnly) {
+      return false;
+    }
     if (RecordingUnitHierarchy.isHierarchyRelationField(
       label: slot.field.label,
       valueBinding: slot.field.valueBinding,
@@ -571,6 +574,19 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
       return false;
     }
     return slot.isRequired;
+  }
+
+  Widget _buildLinkedResourcesReadOnly(ProjectFormField field) {
+    final selected = _formState.recordingUnits(field.key);
+    final value = selected.isEmpty
+        ? null
+        : selected.map((e) => e.display).join('\n');
+    return ProjectFormReadOnlyField(
+      label: field.label,
+      value: value,
+      multiline: selected.length > 1,
+      hint: field.hint,
+    );
   }
 
   Widget _buildField(ProjectFormFieldSlot slot) {
@@ -595,6 +611,7 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return ProjectFormTextInput(
           field: field,
           controller: _textController(field),
@@ -630,6 +647,22 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
           ),
           isRequired: _isSlotRequired(slot),
         );
+      case ProjectAnswerType.selectOneRecordingUnit:
+        return ProjectFormRecordingUnitMultiSelector(
+          key: _recordingUnitMultiKey(field.key),
+          field: field,
+          loadOptions: _loadRecordingUnitOptions,
+          selected: _formState.recordingUnits(field.key),
+          onChanged: (list) => setState(
+            () => _formState.recordingUnitMultiValues[field.key] = list,
+          ),
+          isRequired: _isSlotRequired(slot),
+          maxSelections: 1,
+        );
+      case ProjectAnswerType.selectMultipleStratigraphy:
+      case ProjectAnswerType.selectMultipleSpecimen:
+      case ProjectAnswerType.selectMultipleContainer:
+        return _buildLinkedResourcesReadOnly(field);
       case ProjectAnswerType.dateTime:
         return ProjectFormDateInput(
           field: field,
@@ -791,11 +824,9 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        ..._definition!.panels.map(
-                          (panel) => ProjectFormPanelSection(
-                            panel: panel,
-                            fieldBuilder: _buildField,
-                          ),
+                        ...ProjectFormPanelSection.buildList(
+                          panels: _definition!.panels,
+                          fieldBuilder: _buildField,
                         ),
                       ],
                     ),

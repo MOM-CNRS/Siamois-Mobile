@@ -48,6 +48,7 @@ extension MobilierFormPayload on ProjectFormState {
     for (final field in definition.fieldsInLayoutOrder) {
       switch (field.normalizedType) {
         case ProjectAnswerType.text:
+        case ProjectAnswerType.geometry:
           final v = text(field.key)?.trim() ?? '';
           if (field.valueBinding == 'type') {
             break;

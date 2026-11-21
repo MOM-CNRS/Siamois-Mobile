@@ -237,6 +237,7 @@ class _EditProjectPageState extends State<EditProjectPage> {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return ProjectFormTextInput(
           field: field,
           controller: _textController(field),
@@ -325,6 +326,38 @@ class _EditProjectPageState extends State<EditProjectPage> {
       case 'mainLocation':
         final su = _formState.spatialSingleValues[field.key];
         return su?.display;
+      case 'georeferencingDocument':
+        return _formState.document(field.key)?.display ??
+            DocumentOption.fromDynamic(
+              widget.initialProject['georeferencingDocument'],
+            )?.display;
+      case 'recordingUnitList':
+        final units = _formState.recordingUnits(field.key);
+        if (units.isNotEmpty) {
+          return units.map((e) => e.display).join('\n');
+        }
+        break;
+      default:
+        break;
+    }
+    switch (field.normalizedType) {
+      case ProjectAnswerType.selectMultiple:
+      case ProjectAnswerType.selectMultiplePhase:
+        final ids = _formState.conceptMulti(field.key);
+        if (ids.isEmpty) return null;
+        final options = _formState.conceptsForField(field, _vocabByCode);
+        return ids
+            .map((id) => options
+                .where((o) => o.id == id)
+                .map((o) => o.label)
+                .firstOrNull)
+            .whereType<String>()
+            .join('\n');
+      case ProjectAnswerType.selectOneDocument:
+        return _formState.document(field.key)?.display;
+      case ProjectAnswerType.selectMultipleRecordingUnit:
+        final units = _formState.recordingUnits(field.key);
+        return units.isEmpty ? null : units.map((e) => e.display).join('\n');
       default:
         return _formState.text(field.key);
     }
@@ -332,8 +365,6 @@ class _EditProjectPageState extends State<EditProjectPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final showForm = !_loading && _loadError == null && _definition != null;
 
     return Scaffold(
@@ -380,17 +411,15 @@ class _EditProjectPageState extends State<EditProjectPage> {
                       Text(
                         'Modifiez les champs autorisés. Certains champs ne '
                         'peuvent pas être modifiés depuis l’application.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 20),
-                      ..._definition!.panelsWithoutCodeField().map(
-                            (panel) => ProjectFormPanelSection(
-                              panel: panel,
-                              fieldBuilder: _buildField,
-                            ),
-                          ),
+                      ...ProjectFormPanelSection.buildList(
+                        panels: _definition!.panelsWithoutCodeField(),
+                        fieldBuilder: _buildField,
+                      ),
                     ],
                   ),
                 ),

@@ -1,5 +1,6 @@
 import '../vocabulary_models.dart';
 import 'project_form_models.dart';
+import 'recording_unit_option.dart';
 
 /// Pré-remplit [ProjectFormState] depuis la réponse `GET /api/v1/projects/{id}`.
 abstract final class ProjectFormPrefill {
@@ -19,6 +20,9 @@ abstract final class ProjectFormPrefill {
           if (value != null) {
             state.textValues[field.key] = value;
           }
+        case ProjectAnswerType.geometry:
+          final wkt = _geometryText(field, binding, project);
+          if (wkt != null) state.textValues[field.key] = wkt;
         case ProjectAnswerType.dateTime:
           if (binding == 'beginDate') {
             state.dateValues[field.key] = _parseDate(project['beginDate']);
@@ -45,6 +49,20 @@ abstract final class ProjectFormPrefill {
         case ProjectAnswerType.selectMultipleSpatialUnitTree:
           if (binding == 'spatialContext') {
             state.spatialMultiValues[field.key] = _spatialContextUnits(project);
+          }
+        case ProjectAnswerType.selectOneDocument:
+          final doc = DocumentOption.fromDynamic(project[binding]);
+          if (doc != null) state.documentSingleValues[field.key] = doc;
+        case ProjectAnswerType.selectMultiple:
+        case ProjectAnswerType.selectMultiplePhase:
+          final multi = _conceptIds(project[binding]);
+          if (multi.isNotEmpty) {
+            state.conceptMultiValues[field.key] = multi;
+          }
+        case ProjectAnswerType.selectMultipleRecordingUnit:
+          final units = RecordingUnitOption.listFromCurrentValue(project[binding]);
+          if (units.isNotEmpty) {
+            state.recordingUnitMultiValues[field.key] = units;
           }
         default:
           break;
@@ -154,6 +172,32 @@ abstract final class ProjectFormPrefill {
     }
   }
 
+  /// Emprise projet : WKT / EWKT dans `answers[fieldId]` ou `geom` / `geomWkt`.
+  static String? _geometryText(
+    ProjectFormField field,
+    String binding,
+    Map<String, dynamic> project,
+  ) {
+    for (final bag in [project['answers'], project['fieldAnswers']]) {
+      if (bag is! Map) continue;
+      final raw = bag['${field.fieldId}'] ?? bag[field.fieldId];
+      final fromAnswer = _asWkt(raw);
+      if (fromAnswer != null) return fromAnswer;
+    }
+    return _asWkt(project[binding]) ?? _asWkt(project['geomWkt']);
+  }
+
+  static String? _asWkt(dynamic raw) {
+    if (raw is String) {
+      final s = raw.trim();
+      return s.isEmpty ? null : s;
+    }
+    if (raw is Map) {
+      return _string(raw['value'] ?? raw['wkt'] ?? raw['geomWkt']);
+    }
+    return null;
+  }
+
   static DateTime? _parseDate(dynamic raw) {
     if (raw == null) return null;
     try {
@@ -161,6 +205,17 @@ abstract final class ProjectFormPrefill {
     } catch (_) {
       return null;
     }
+  }
+
+  static List<int> _conceptIds(dynamic raw) {
+    if (raw == null) return const [];
+    final entries = raw is List ? raw : [raw];
+    final out = <int>[];
+    for (final entry in entries) {
+      final id = _conceptId(entry);
+      if (id != null && !out.contains(id)) out.add(id);
+    }
+    return out;
   }
 
   static int? _conceptId(dynamic raw) {

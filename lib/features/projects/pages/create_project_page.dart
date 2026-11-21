@@ -12,6 +12,7 @@ import '../form/project_form_measurement_input.dart';
 import '../form/project_form_layout.dart';
 import '../form/project_form_models.dart';
 import '../form/project_form_panel_section.dart';
+import '../form/project_form_readonly_widgets.dart';
 import '../form/spatial_unit_field_actions.dart';
 import '../project_detail_store.dart';
 import '../project_local_id.dart';
@@ -251,6 +252,7 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return ProjectFormTextInput(
           field: field,
           controller: _textController(field),
@@ -290,6 +292,18 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
           onChanged: (v) =>
               setState(() => _formState.conceptValues[field.key] = v),
         );
+      case ProjectAnswerType.selectMultiple:
+      case ProjectAnswerType.selectMultiplePhase:
+        final options = _formState.conceptsForField(field, _vocabByCode);
+        return ProjectFormConceptMultiSelector(
+          field: field,
+          options: options,
+          isRequired: slot.isRequired,
+          selected: _formState.conceptMulti(field.key),
+          onChanged: (ids) => setState(
+            () => _formState.conceptMultiValues[field.key] = ids,
+          ),
+        );
       case ProjectAnswerType.selectOneActionCode:
       case ProjectAnswerType.selectOneSpatialUnit:
         if (orgId == null) return const SizedBox.shrink();
@@ -315,6 +329,24 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
           ),
           onCreateNew: _createSpatial,
         );
+      case ProjectAnswerType.selectOneDocument:
+        return ProjectFormReadOnlyField(
+          label: field.label,
+          value: _formState.document(field.key)?.display,
+          hint: field.hint ??
+              'Disponible après création, une fois des documents ajoutés au projet.',
+        );
+      case ProjectAnswerType.selectMultipleRecordingUnit:
+        final units = _formState.recordingUnits(field.key);
+        return ProjectFormReadOnlyField(
+          label: field.label,
+          value: units.isEmpty
+              ? null
+              : units.map((e) => e.display).join('\n'),
+          multiline: units.length > 1,
+          hint: field.hint ??
+              'Les unités d’enregistrement du projet apparaîtront ici après création.',
+        );
       default:
         return ListTile(
           title: Text(field.label),
@@ -325,8 +357,6 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final showForm = !_loading && _loadError == null && _definition != null;
 
     return Scaffold(
@@ -371,19 +401,10 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
                       kSiamoisFormFabListBottomPadding,
                     ),
                     children: [
-                      Text(
-                        'Renseignez les champs du formulaire projet.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      ...ProjectFormPanelSection.buildList(
+                        panels: _definition!.panelsForCreate(),
+                        fieldBuilder: _buildField,
                       ),
-                      const SizedBox(height: 20),
-                      ..._definition!.panelsForCreate().map(
-                            (panel) => ProjectFormPanelSection(
-                              panel: panel,
-                              fieldBuilder: _buildField,
-                            ),
-                          ),
                     ],
                   ),
                 ),

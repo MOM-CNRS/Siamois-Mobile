@@ -355,7 +355,13 @@ abstract final class RecordingUnitDetailMapper {
           raw,
           directoryById: peopleById,
         );
+      case ProjectAnswerType.geometry:
+        return formatCurrentValue(raw, peopleById: peopleById);
+      case ProjectAnswerType.selectOneRecordingUnit:
       case ProjectAnswerType.selectMultipleRecordingUnit:
+      case ProjectAnswerType.selectMultipleStratigraphy:
+      case ProjectAnswerType.selectMultipleSpecimen:
+      case ProjectAnswerType.selectMultipleContainer:
         return _recordingUnitMultiDisplay(raw) ??
             formatCurrentValue(raw, peopleById: peopleById);
       default:
@@ -399,6 +405,7 @@ abstract final class RecordingUnitDetailMapper {
       case ProjectAnswerType.text:
       case ProjectAnswerType.integer:
       case ProjectAnswerType.decimal:
+      case ProjectAnswerType.geometry:
         return formatCurrentValue(raw, peopleById: peopleById);
       case ProjectAnswerType.dateTime:
         return _formatDate(raw) ??
@@ -426,7 +433,11 @@ abstract final class RecordingUnitDetailMapper {
           raw,
           directoryById: peopleById,
         );
+      case ProjectAnswerType.selectOneRecordingUnit:
       case ProjectAnswerType.selectMultipleRecordingUnit:
+      case ProjectAnswerType.selectMultipleStratigraphy:
+      case ProjectAnswerType.selectMultipleSpecimen:
+      case ProjectAnswerType.selectMultipleContainer:
         return _recordingUnitMultiDisplay(raw);
       default:
         if (_isRecordingUnitMultiField(field)) {
@@ -531,13 +542,43 @@ abstract final class RecordingUnitDetailMapper {
       add('childRecordingUnits');
       add('contentRecordingUnitList');
     }
+    if (label.contains('antérieur') || label.contains('anterieur')) {
+      add('anteriorRelationships');
+      add('anterior');
+    }
+    if (label.contains('postérieur') || label.contains('posterieur')) {
+      add('posteriorRelationships');
+      add('posterior');
+    }
+    if (label.contains('synchrone') || label.contains('synchron')) {
+      add('synchronousRelationships');
+      add('synchronous');
+    }
+    if (label.contains('mobilier') || label.contains('specimen')) {
+      add('specimenList');
+      add('specimens');
+      add('finds');
+    }
+    if (label.contains('contenant') || label.contains('container')) {
+      add('containers');
+      add('containerList');
+    }
+    if (label.contains('géométrie') ||
+        label.contains('geometrie') ||
+        label.contains('geometry')) {
+      add('geom');
+    }
 
     return keys;
   }
 
   static bool _isRecordingUnitMultiField(RecordingUnitFormFieldEntry field) {
-    if (ProjectAnswerType.normalize(field.answerType) ==
-        ProjectAnswerType.selectMultipleRecordingUnit) {
+    final normalized = ProjectAnswerType.normalize(field.answerType);
+    if (normalized == ProjectAnswerType.selectMultipleRecordingUnit ||
+        normalized == ProjectAnswerType.selectOneRecordingUnit ||
+        normalized == ProjectAnswerType.selectMultipleStratigraphy ||
+        normalized == ProjectAnswerType.selectMultipleSpecimen ||
+        normalized == ProjectAnswerType.selectMultipleContainer) {
       return true;
     }
     final label = field.label.trim().toLowerCase();
