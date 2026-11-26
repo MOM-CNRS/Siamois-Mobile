@@ -107,8 +107,7 @@ class _ProjectFormPersonAutocompleteState
               controller: _controller,
               decoration: SiamoisFieldDecoration.forField(
                 label: widget.field.label,
-                hint: widget.field.hint ??
-                    'Recherchez une personne de l’organisation',
+                hint: 'Recherchez une personne de l’organisation',
                 isRequired: widget.isRequired,
                 suffixIcon: _loading
                     ? SiamoisFieldDecoration.loadingSuffix()
@@ -298,7 +297,6 @@ class _ProjectFormPersonMultiSelectorState
           children: [
             SiamoisSelectFieldLabel(
               label: widget.field.label,
-              hint: widget.field.hint,
               isRequired: widget.isRequired,
             ),
             if (widget.selected.isNotEmpty) ...[

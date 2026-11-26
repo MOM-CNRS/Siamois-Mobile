@@ -585,7 +585,6 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
       label: field.label,
       value: value,
       multiline: selected.length > 1,
-      hint: field.hint,
     );
   }
 
@@ -595,7 +594,6 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
       return ProjectFormReadOnlyField(
         label: field.label,
         value: _typeLabel,
-        hint: field.hint,
       );
     }
     final orgId = widget.auth.primaryOrganizationId;

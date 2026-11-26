@@ -333,7 +333,7 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
         return ProjectFormReadOnlyField(
           label: field.label,
           value: _formState.document(field.key)?.display,
-          hint: field.hint ??
+          hint:
               'Disponible après création, une fois des documents ajoutés au projet.',
         );
       case ProjectAnswerType.selectMultipleRecordingUnit:
@@ -344,7 +344,7 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
               ? null
               : units.map((e) => e.display).join('\n'),
           multiline: units.length > 1,
-          hint: field.hint ??
+          hint:
               'Les unités d’enregistrement du projet apparaîtront ici après création.',
         );
       default:

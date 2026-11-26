@@ -523,7 +523,6 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
       return ProjectFormReadOnlyField(
         label: field.label,
         value: _readOnlyValue(field),
-        hint: field.hint,
         multiline: field.normalizedType ==
             ProjectAnswerType.selectMultipleSpatialUnitTree,
       );
@@ -629,7 +628,6 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
             label: field.label,
             value:
                 'Projet parent introuvable — synchronisez les UE du projet en ligne.',
-            hint: field.hint,
           );
         }
         return ProjectFormRecordingUnitMultiSelector(
@@ -653,7 +651,6 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
               ? null
               : linked.map((e) => e.display).join('\n'),
           multiline: linked.length > 1,
-          hint: field.hint,
         );
       case ProjectAnswerType.selectOnePerson:
         if (orgId == null) return const SizedBox.shrink();

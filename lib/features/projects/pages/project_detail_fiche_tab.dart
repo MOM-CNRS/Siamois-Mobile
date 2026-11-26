@@ -52,7 +52,6 @@ class ProjectDetailFicheTab extends StatelessWidget {
             return ProjectFormReadOnlyField(
               label: field.label,
               value: value,
-              hint: field.hint,
               multiline: _isMultiline(field, value),
             );
           },

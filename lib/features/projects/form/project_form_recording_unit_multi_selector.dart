@@ -143,7 +143,6 @@ class ProjectFormRecordingUnitMultiSelectorState
           children: [
             SiamoisSelectFieldLabel(
               label: widget.field.label,
-              hint: widget.field.hint,
               isRequired: widget.isRequired,
             ),
             if (widget.selected.isNotEmpty) ...[

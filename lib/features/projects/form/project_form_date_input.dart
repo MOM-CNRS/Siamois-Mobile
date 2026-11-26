@@ -76,7 +76,6 @@ class ProjectFormDateInput extends StatelessWidget {
           field.label,
           isRequired: _required,
         ),
-        helperText: field.hint,
         border: const OutlineInputBorder(),
         suffixIcon: const Icon(Icons.calendar_month_rounded),
       ),

@@ -38,10 +38,9 @@ class ProjectFormTextInput extends StatelessWidget {
       controller: controller,
       decoration: SiamoisFieldDecoration.forField(
         label: field.label,
-        hint: field.hint ??
-            (isGeometry
-                ? 'WKT ou EWKT, ex. POINT (652000 6862000)'
-                : null),
+        hint: isGeometry
+            ? 'WKT ou EWKT, ex. POINT (652000 6862000)'
+            : null,
         isRequired: _required,
       ),
       maxLines: isGeometry ? (maxLines < 2 ? 3 : maxLines) : maxLines,
@@ -141,7 +140,6 @@ class ProjectFormBooleanInput extends StatelessWidget {
       builder: (state) => InputDecorator(
         decoration: SiamoisFieldDecoration.forField(
           label: field.label,
-          hint: field.hint,
           isRequired: _required,
         ).copyWith(errorText: state.errorText),
         child: SegmentedButton<String>(
@@ -211,7 +209,6 @@ class ProjectFormConceptDropdown extends StatelessWidget {
     return SiamoisSelectDropdown<int>(
       key: ValueKey('concept_${field.fieldId}_$selectedValue'),
       label: field.label,
-      hint: field.hint,
       isRequired: _required,
       value: selectedValue,
       hintText: 'Choisir…',
@@ -275,15 +272,6 @@ class ProjectFormConceptMultiSelector extends StatelessWidget {
           ),
           style: theme.textTheme.titleSmall,
         ),
-        if (field.hint != null && field.hint!.trim().isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            field.hint!,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
         const SizedBox(height: 8),
         if (menuOptions.isEmpty)
           Text(
@@ -398,7 +386,7 @@ class _ProjectFormSpatialAutocompleteState
           controller: _controller,
           decoration: SiamoisFieldDecoration.forField(
             label: widget.field.label,
-            hint: widget.field.hint ?? 'Saisissez au moins 2 caractères',
+            hint: 'Saisissez au moins 2 caractères',
             isRequired: required,
             suffixIcon: _loading
                 ? SiamoisFieldDecoration.loadingSuffix()
@@ -526,7 +514,6 @@ class _ProjectFormSpatialMultiSelectorState
       children: [
         SiamoisSelectFieldLabel(
           label: widget.field.label,
-          hint: widget.field.hint,
           isRequired: required,
         ),
         if (widget.selected.isNotEmpty) ...[

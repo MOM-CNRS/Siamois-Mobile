@@ -451,7 +451,7 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
       label: field.label,
       value: value,
       multiline: selected.length > 1,
-      hint: field.hint ?? emptyHint,
+      hint: emptyHint,
     );
   }
 

@@ -219,7 +219,6 @@ class _EditProjectPageState extends State<EditProjectPage> {
       return ProjectFormReadOnlyField(
         label: field.label,
         value: _readOnlyValue(field),
-        hint: field.hint,
         multiline: field.normalizedType ==
             ProjectAnswerType.selectMultipleSpatialUnitTree,
       );
@@ -310,7 +309,6 @@ class _EditProjectPageState extends State<EditProjectPage> {
         return ProjectFormReadOnlyField(
           label: field.label,
           value: _readOnlyValue(field),
-          hint: field.hint,
         );
     }
   }
