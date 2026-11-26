@@ -665,7 +665,7 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
             const SizedBox(height: 16),
           ],
           ...ProjectFormPanelSection.buildList(
-            panels: definition.panels,
+            panels: definition.panelsForCreate(),
             fieldBuilder: _buildField,
           ),
         ],

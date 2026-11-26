@@ -823,7 +823,11 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
                         ),
                         const SizedBox(height: 20),
                         ...ProjectFormPanelSection.buildList(
-                          panels: _definition!.panels,
+                          panels: _definition!.panelsEditableOnly(
+                            (field) =>
+                                !field.isDisabledOnCreate &&
+                                !field.isRecordingUnitTypeField,
+                          ),
                           fieldBuilder: _buildField,
                         ),
                       ],

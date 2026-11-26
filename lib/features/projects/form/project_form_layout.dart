@@ -42,6 +42,9 @@ class ProjectFormFieldSlot {
   final ProjectFormField field;
   final bool isRequired;
   final bool isReadOnly;
+
+  /// Champ grisé / non saisissable à la création.
+  bool get isDisabledOnCreate => isReadOnly || field.isDisabledOnCreate;
 }
 
 /// Parse `form.layoutJson` et associe les champs du map `fields`.

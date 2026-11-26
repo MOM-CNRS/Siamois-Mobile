@@ -128,6 +128,16 @@ class ProjectFormField {
   bool get isPersonMultiInput =>
       normalizedType == ProjectAnswerType.selectMultiplePerson;
 
+  /// Champ non saisissable (lecture seule API ou dépendances absentes à la création).
+  bool get isDisabledOnCreate {
+    if (readOnly) return true;
+    if (isLinkedResourceMultiReadOnly) return true;
+    if (isDocumentSingleInput) return true;
+    final binding = valueBinding?.trim();
+    if (binding == 'recordingUnitList') return true;
+    return false;
+  }
+
   /// Champ « type d’UE » (`valueBinding` / code SIARU.TYPE).
   bool get isRecordingUnitTypeField {
     final binding = valueBinding?.trim();
@@ -287,8 +297,36 @@ class ProjectFormDefinition {
     return out;
   }
 
-  /// Panneaux pour la création (identifiant / code inclus).
-  List<ProjectFormPanelLayout> panelsForCreate() => panels;
+  /// Panneaux pour la création : identifiant inclus, champs désactivés exclus.
+  List<ProjectFormPanelLayout> panelsForCreate() {
+    return _filterPanels((slot) => !slot.isDisabledOnCreate);
+  }
+
+  /// Panneaux ne gardant que les champs encore modifiables.
+  List<ProjectFormPanelLayout> panelsEditableOnly(
+    bool Function(ProjectFormField field) isEditable,
+  ) {
+    return _filterPanels((slot) => isEditable(slot.field));
+  }
+
+  List<ProjectFormPanelLayout> _filterPanels(
+    bool Function(ProjectFormFieldSlot slot) keep,
+  ) {
+    final out = <ProjectFormPanelLayout>[];
+    for (final panel in panels) {
+      final slots = panel.slots.where(keep).toList();
+      if (slots.isEmpty) continue;
+      out.add(
+        ProjectFormPanelLayout(
+          nameKey: panel.nameKey,
+          displayTitle: panel.displayTitle,
+          slots: slots,
+          isSystemPanel: panel.isSystemPanel,
+        ),
+      );
+    }
+    return out;
+  }
 
   factory ProjectFormDefinition.fromApiData(dynamic data) {
     if (data is! Map) {

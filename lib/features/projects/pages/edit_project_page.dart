@@ -406,16 +406,12 @@ class _EditProjectPageState extends State<EditProjectPage> {
                       kSiamoisFormFabListBottomPadding,
                     ),
                     children: [
-                      Text(
-                        'Modifiez les champs autorisés. Certains champs ne '
-                        'peuvent pas être modifiés depuis l’application.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
                       ...ProjectFormPanelSection.buildList(
-                        panels: _definition!.panelsWithoutCodeField(),
+                        panels: _definition!.panelsEditableOnly(
+                          (field) =>
+                              field.isPatchableOnApi &&
+                              !ProjectFormDefinition.isCodeFieldHidden(field),
+                        ),
                         fieldBuilder: _buildField,
                       ),
                     ],

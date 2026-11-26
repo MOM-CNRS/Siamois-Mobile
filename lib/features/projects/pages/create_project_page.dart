@@ -12,7 +12,6 @@ import '../form/project_form_measurement_input.dart';
 import '../form/project_form_layout.dart';
 import '../form/project_form_models.dart';
 import '../form/project_form_panel_section.dart';
-import '../form/project_form_readonly_widgets.dart';
 import '../form/spatial_unit_field_actions.dart';
 import '../project_detail_store.dart';
 import '../project_local_id.dart';
@@ -328,24 +327,6 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
             () => _formState.spatialMultiValues[field.key] = list,
           ),
           onCreateNew: _createSpatial,
-        );
-      case ProjectAnswerType.selectOneDocument:
-        return ProjectFormReadOnlyField(
-          label: field.label,
-          value: _formState.document(field.key)?.display,
-          hint:
-              'Disponible après création, une fois des documents ajoutés au projet.',
-        );
-      case ProjectAnswerType.selectMultipleRecordingUnit:
-        final units = _formState.recordingUnits(field.key);
-        return ProjectFormReadOnlyField(
-          label: field.label,
-          value: units.isEmpty
-              ? null
-              : units.map((e) => e.display).join('\n'),
-          multiline: units.length > 1,
-          hint:
-              'Les unités d’enregistrement du projet apparaîtront ici après création.',
         );
       default:
         return ListTile(
