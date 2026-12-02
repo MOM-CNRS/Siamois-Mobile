@@ -578,9 +578,8 @@ class _RecordingUnitFormPageState extends State<RecordingUnitFormPage> {
 
   Widget _buildLinkedResourcesReadOnly(ProjectFormField field) {
     final selected = _formState.recordingUnits(field.key);
-    final value = selected.isEmpty
-        ? null
-        : selected.map((e) => e.display).join('\n');
+    final value =
+        selected.isEmpty ? null : selected.map((e) => e.display).join('\n');
     return ProjectFormReadOnlyField(
       label: field.label,
       value: value,

@@ -647,9 +647,8 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
         final linked = _formState.recordingUnits(field.key);
         return ProjectFormReadOnlyField(
           label: field.label,
-          value: linked.isEmpty
-              ? null
-              : linked.map((e) => e.display).join('\n'),
+          value:
+              linked.isEmpty ? null : linked.map((e) => e.display).join('\n'),
           multiline: linked.length > 1,
         );
       case ProjectAnswerType.selectOnePerson:

@@ -381,7 +381,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage>
         const Tab(text: 'Fiche'),
         SiamoisEntityCountTab(
           kind: SiamoisEntityKind.document,
-          label: 'Documents',
+          label: 'Doc',
           count: _documentCount,
         ),
         SiamoisEntityCountTab(

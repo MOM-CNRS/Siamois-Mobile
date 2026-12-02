@@ -191,8 +191,7 @@ abstract final class RecordingUnitFormPrefill {
           );
           if (linked.isNotEmpty) {
             state.recordingUnitMultiValues[field.key] =
-                field.normalizedType ==
-                        ProjectAnswerType.selectOneRecordingUnit
+                field.normalizedType == ProjectAnswerType.selectOneRecordingUnit
                     ? linked.take(1).toList(growable: false)
                     : linked;
           }

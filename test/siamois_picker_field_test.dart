@@ -33,7 +33,7 @@ void main() {
     await tester.pumpWidget(
       _host(multiple: false, selected: const [], onChanged: (l) => result = l),
     );
-    await tester.tap(find.text('Choisir…'));
+    await tester.tap(find.text('Nature'));
     await tester.pumpAndSettle();
     expect(find.text('Mur'), findsOneWidget);
 

@@ -395,7 +395,9 @@ class _SpatialUnitCreateSheetState extends State<_SpatialUnitCreateSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomInset =
+        insets > 0 ? insets : MediaQuery.viewPaddingOf(context).bottom;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + bottomInset),

@@ -375,12 +375,12 @@ class _RecordingUnitDetailPageState extends State<RecordingUnitDetailPage>
         const Tab(text: 'Détail'),
         SiamoisEntityCountTab(
           kind: SiamoisEntityKind.document,
-          label: 'Documents',
+          label: 'Doc',
           count: _documentCount,
         ),
         SiamoisEntityCountTab(
           kind: SiamoisEntityKind.find,
-          label: 'Mobiliers',
+          label: 'Mob',
           count: _mobilierCount,
         ),
       ],

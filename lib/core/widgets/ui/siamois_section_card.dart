@@ -103,9 +103,15 @@ class SiamoisFormSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.isFirst = false,
+    this.collapsed,
+    this.onToggle,
   });
 
   final String title;
+
+  /// `null` : section non repliable. Sinon, l'état replié affiché par le chevron.
+  final bool? collapsed;
+  final VoidCallback? onToggle;
 
   /// Réduit l’espace au-dessus du premier bloc d’un formulaire.
   final bool isFirst;
@@ -125,41 +131,55 @@ class SiamoisFormSectionHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(
-              SiamoisSpacing.sm,
-              SiamoisSpacing.sm,
-              SiamoisSpacing.md,
-              SiamoisSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: wash.withValues(alpha: 0.55),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
               borderRadius: BorderRadius.circular(SiamoisSpacing.radiusMd),
-              border: Border.all(color: SiamoisColors.borderSubtle),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 3,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+              onTap: collapsed == null ? null : onToggle,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(
+                  SiamoisSpacing.sm,
+                  SiamoisSpacing.sm,
+                  SiamoisSpacing.md,
+                  SiamoisSpacing.sm,
                 ),
-                const SizedBox(width: SiamoisSpacing.sm),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: SiamoisColors.primaryDark,
-                      letterSpacing: 0.15,
-                      height: 1.2,
+                decoration: BoxDecoration(
+                  color: wash.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(SiamoisSpacing.radiusMd),
+                  border: Border.all(color: SiamoisColors.borderSubtle),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: SiamoisSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: SiamoisColors.primaryDark,
+                          letterSpacing: 0.15,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    if (collapsed != null)
+                      Icon(
+                        collapsed!
+                            ? Icons.keyboard_arrow_down_rounded
+                            : Icons.keyboard_arrow_up_rounded,
+                        color: SiamoisColors.primaryDark,
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: SiamoisSpacing.sm),

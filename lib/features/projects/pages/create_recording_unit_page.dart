@@ -444,9 +444,8 @@ class _CreateRecordingUnitPageState extends State<CreateRecordingUnitPage> {
     String? emptyHint,
   }) {
     final selected = _formState.recordingUnits(field.key);
-    final value = selected.isEmpty
-        ? null
-        : selected.map((e) => e.display).join('\n');
+    final value =
+        selected.isEmpty ? null : selected.map((e) => e.display).join('\n');
     return ProjectFormReadOnlyField(
       label: field.label,
       value: value,

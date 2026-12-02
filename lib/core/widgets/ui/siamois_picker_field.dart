@@ -50,7 +50,6 @@ class SiamoisPickerField extends StatelessWidget {
     this.multiple = false,
     this.isRequired = false,
     this.requiredMessage,
-    this.placeholder = 'Choisir…',
     this.searchLabel = 'Rechercher',
     this.emptyMessage = 'Aucun résultat.',
     this.minQueryLength = 0,
@@ -70,7 +69,6 @@ class SiamoisPickerField extends StatelessWidget {
 
   /// Message d'erreur si le champ est obligatoire et vide.
   final String? requiredMessage;
-  final String placeholder;
   final String searchLabel;
   final String emptyMessage;
 
@@ -154,12 +152,8 @@ class SiamoisPickerField extends StatelessWidget {
                                 '${selected.first.subtitle}',
                         style: theme.textTheme.bodyLarge,
                       ))
-                : Text(
-                    placeholder,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: SiamoisColors.textTertiary,
-                    ),
-                  ),
+                // Vide : le libellé du champ sert de repère, sans second texte.
+                : Text(' ', style: theme.textTheme.bodyLarge),
           ),
         );
       },
@@ -290,7 +284,12 @@ class _PickerSheetState extends State<_PickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final media = MediaQuery.of(context);
+    // Clavier ouvert : il couvre déjà la barre système ; sinon on laisse la
+    // place de la barre de navigation (useSafeArea ne protège que le haut).
+    final bottomInset = media.viewInsets.bottom > 0
+        ? media.viewInsets.bottom
+        : media.viewPadding.bottom;
     final needsMoreChars =
         _searchController.text.trim().length < widget.minQueryLength;
 

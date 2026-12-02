@@ -402,19 +402,30 @@ class _RecordingUnitDetailDetailTabState
     return row.value.contains('\n');
   }
 
+  final Set<String> _collapsedSections = {};
+
   List<Widget> _detailRows(List<RecordingUnitDetailRow> rows) {
     final out = <Widget>[];
     var firstSection = true;
+    var hidden = false;
     for (final row in rows) {
       if (row.isSection) {
+        final collapsed = _collapsedSections.contains(row.label);
+        hidden = collapsed;
         out.add(
           SiamoisFormSectionHeader(
             title: row.label,
             isFirst: firstSection,
+            collapsed: collapsed,
+            onToggle: () => setState(() {
+              if (!_collapsedSections.remove(row.label)) {
+                _collapsedSections.add(row.label);
+              }
+            }),
           ),
         );
         firstSection = false;
-      } else {
+      } else if (!hidden) {
         out.add(
           Padding(
             padding: const EdgeInsets.only(bottom: 14),

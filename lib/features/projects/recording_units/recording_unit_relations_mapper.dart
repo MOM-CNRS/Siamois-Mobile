@@ -40,8 +40,7 @@ abstract final class RecordingUnitRelationsMapper {
     final label = _string(ref['label']) ??
         _string(ref['fullIdentifier']) ??
         _string(ref['identifier']);
-    final key =
-        (numericId != null ? '$numericId' : null) ?? label;
+    final key = (numericId != null ? '$numericId' : null) ?? label;
     if (key == null) return null;
     return RecordingUnitOption(
       key: key,
