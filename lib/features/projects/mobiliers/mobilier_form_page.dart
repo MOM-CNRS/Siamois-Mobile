@@ -1,3 +1,4 @@
+import '../form/form_config_refresher.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/siamois_entity_style.dart';
@@ -104,11 +105,30 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
       auth: widget.auth,
       database: widget.database,
     );
+    FormConfigRefresher.revision.addListener(_onFormConfigChanged);
     _load();
+  }
+
+  /// Configuration modifiée sur le serveur : on remplace la définition sans
+  /// toucher aux valeurs saisies.
+  Future<void> _onFormConfigChanged() async {
+    final typeId = _specimenTypeConceptId;
+    if (!mounted || _loading || _definition == null || typeId == null) return;
+    try {
+      final result = await _cache.loadFormForSpecimenType(
+        typeConceptId: typeId,
+        projectId: _projectId,
+      );
+      if (!mounted) return;
+      setState(() => _definition = result.definition);
+    } catch (_) {
+      // On garde la définition actuelle.
+    }
   }
 
   @override
   void dispose() {
+    FormConfigRefresher.revision.removeListener(_onFormConfigChanged);
     for (final c in _textControllers.values) {
       c.dispose();
     }

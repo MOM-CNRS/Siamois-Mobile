@@ -1,3 +1,4 @@
+import '../form/form_config_refresher.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/siamois_entity_style.dart';
@@ -72,11 +73,26 @@ class _ProjectDetailPageState extends State<ProjectDetailPage>
     _projectStore = ProjectStore(auth: widget.auth, db: widget.database);
     _summary = widget.summary;
     _tabController.addListener(_onTabChanged);
+    FormConfigRefresher.revision.addListener(_onFormConfigChanged);
     _load();
+  }
+
+  /// La configuration des champs a changé sur le serveur : on remplace la
+  /// définition affichée sans toucher aux valeurs saisies.
+  Future<void> _onFormConfigChanged() async {
+    if (!mounted || _loading || _definition == null) return;
+    try {
+      final definition = await _cache.loadProjectForm();
+      if (!mounted) return;
+      setState(() => _definition = definition);
+    } catch (_) {
+      // On garde la définition actuelle.
+    }
   }
 
   @override
   void dispose() {
+    FormConfigRefresher.revision.removeListener(_onFormConfigChanged);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();

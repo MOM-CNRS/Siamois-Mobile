@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/database/app_database.dart';
@@ -5,6 +6,7 @@ import '../../../core/database/tables.dart';
 import '../../../core/database/vocabulary_cache.dart';
 import '../../auth/auth_repository.dart';
 import '../documents/document_form_cache.dart';
+import 'form_config_refresher.dart';
 import 'project_form_models.dart';
 import '../vocabulary_models.dart';
 
@@ -42,6 +44,15 @@ class ProjectFormCache {
       );
     } else if (await _auth.canUseProjectsApi()) {
       await DocumentFormCache(auth: _auth, db: _db).ensureDocumentFormCached();
+      // Le cache s'affiche tout de suite ; la version du serveur le remplace
+      // en arrière-plan (champs masqués sur le terrain, etc.).
+      unawaited(
+        FormConfigRefresher.refreshOrganisationForm(
+          auth: _auth,
+          db: _db,
+          type: FormCacheType.projet,
+        ),
+      );
     }
 
     if (row == null) {

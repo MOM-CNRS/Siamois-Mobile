@@ -407,7 +407,7 @@ class SyncOrchestrator {
       organisationId: org.id,
       type: type,
     );
-    if (cached != null) {
+    if (cached != null && !online) {
       _log(logs, 'Formulaire $label org ${org.id} — cache local.');
       return;
     }
@@ -419,7 +419,14 @@ class SyncOrchestrator {
       return;
     }
     _log(logs, 'Téléchargement formulaire $label (org ${org.id})…');
-    final body = await fetch();
+    final Map<String, dynamic> body;
+    try {
+      body = await fetch();
+    } catch (e) {
+      if (cached == null) rethrow;
+      _log(logs, 'Formulaire $label org ${org.id} — $e (cache local conservé).');
+      return;
+    }
     await _db.replaceForm(
       organisationId: org.id,
       type: type,

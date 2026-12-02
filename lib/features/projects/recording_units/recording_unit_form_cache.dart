@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/database/tables.dart';
 import '../../../core/database/vocabulary_cache.dart';
 import '../../auth/auth_repository.dart';
+import '../form/form_config_refresher.dart';
 import '../form/project_entity_type.dart';
 import '../form/project_form_models.dart';
 import '../vocabulary_models.dart';
@@ -110,6 +113,15 @@ class RecordingUnitFormCache {
         'Synchronisez en ligne au moins une fois.',
       );
     }
+    unawaited(
+      FormConfigRefresher.refreshTypeCatalogs(
+        auth: _auth,
+        db: _db,
+        kind: ProjectTypeKind.recordingUnit,
+        projectId: projectId,
+        typeConceptId: typeConceptId,
+      ),
+    );
     return _parseLoadResult(type.toFormBody());
   }
 

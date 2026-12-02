@@ -1,3 +1,4 @@
+import '../form/form_config_refresher.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -59,11 +60,26 @@ class _CreateProjectPageState extends State<CreateProjectPage> {
       auth: widget.auth,
       database: widget.database,
     );
+    FormConfigRefresher.revision.addListener(_onFormConfigChanged);
     _load();
+  }
+
+  /// La configuration des champs a changé sur le serveur : on remplace la
+  /// définition affichée sans toucher aux valeurs saisies.
+  Future<void> _onFormConfigChanged() async {
+    if (!mounted || _loading || _definition == null) return;
+    try {
+      final definition = await _cache.loadProjectForm();
+      if (!mounted) return;
+      setState(() => _definition = definition);
+    } catch (_) {
+      // On garde la définition actuelle.
+    }
   }
 
   @override
   void dispose() {
+    FormConfigRefresher.revision.removeListener(_onFormConfigChanged);
     for (final c in _textControllers.values) {
       c.dispose();
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/database/app_database.dart';
@@ -5,6 +6,7 @@ import '../../../core/database/tables.dart';
 import '../../../core/database/vocabulary_cache.dart';
 import '../../auth/auth_repository.dart';
 import '../vocabulary_models.dart';
+import '../form/form_config_refresher.dart';
 import 'document_form_models.dart';
 import 'document_tmp_models.dart';
 
@@ -58,6 +60,14 @@ class DocumentFormCache {
       row = await _db.findCachedForm(
         organisationId: orgId,
         type: FormCacheType.document,
+      );
+    } else if (row != null) {
+      unawaited(
+        FormConfigRefresher.refreshOrganisationForm(
+          auth: _auth,
+          db: _db,
+          type: FormCacheType.document,
+        ),
       );
     }
 

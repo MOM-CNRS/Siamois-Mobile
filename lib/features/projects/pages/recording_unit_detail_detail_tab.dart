@@ -1,3 +1,4 @@
+import '../form/form_config_refresher.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/database/app_database.dart' hide Form;
@@ -66,6 +67,17 @@ class _RecordingUnitDetailDetailTabState
     _loadFormContext();
     _loadHierarchy();
     _loadOfflineMode();
+    FormConfigRefresher.revision.addListener(_onFormConfigChanged);
+  }
+
+  void _onFormConfigChanged() {
+    if (mounted) _loadFormContext();
+  }
+
+  @override
+  void dispose() {
+    FormConfigRefresher.revision.removeListener(_onFormConfigChanged);
+    super.dispose();
   }
 
   Future<void> _loadOfflineMode() async {
