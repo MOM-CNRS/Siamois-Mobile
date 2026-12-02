@@ -51,8 +51,8 @@ class ProjectDetailMapper {
         return DocumentOption.fromDynamic(_project['georeferencingDocument'])
             ?.display;
       case 'recordingUnitList':
-        return _recordingUnitsDisplay(_project['recordingUnitList'] ??
-            _project['recordingUnits']);
+        return _recordingUnitsDisplay(
+            _project['recordingUnitList'] ?? _project['recordingUnits']);
       case 'geom':
         return _geometryDisplay(_project['geom']) ??
             _geometryDisplay(_answerRaw(field));
@@ -81,8 +81,7 @@ class ProjectDetailMapper {
         return _spatialContextDisplay();
       case ProjectAnswerType.selectOneDocument:
         return DocumentOption.fromDynamic(
-              _project[field.valueBinding ?? ''] ??
-                  _answerRaw(field),
+              _project[field.valueBinding ?? ''] ?? _answerRaw(field),
             )?.display ??
             _fromFieldAnswers(field);
       case ProjectAnswerType.selectMultipleRecordingUnit:
@@ -109,9 +108,7 @@ class ProjectDetailMapper {
       case ProjectAnswerType.geometry:
         return _geometryDisplay(_answerRaw(field)) ??
             _geometryDisplay(
-              field.valueBinding != null
-                  ? _project[field.valueBinding!]
-                  : null,
+              field.valueBinding != null ? _project[field.valueBinding!] : null,
             ) ??
             _fromFieldAnswers(field);
       default:

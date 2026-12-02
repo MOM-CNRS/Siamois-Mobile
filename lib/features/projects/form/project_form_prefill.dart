@@ -60,7 +60,8 @@ abstract final class ProjectFormPrefill {
             state.conceptMultiValues[field.key] = multi;
           }
         case ProjectAnswerType.selectMultipleRecordingUnit:
-          final units = RecordingUnitOption.listFromCurrentValue(project[binding]);
+          final units =
+              RecordingUnitOption.listFromCurrentValue(project[binding]);
           if (units.isNotEmpty) {
             state.recordingUnitMultiValues[field.key] = units;
           }

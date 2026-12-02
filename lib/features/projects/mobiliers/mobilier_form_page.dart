@@ -802,7 +802,7 @@ class _MobilierFormPageState extends State<MobilierFormPage> {
                         if (widget.isCreate) const SizedBox(height: 20),
                         ...ProjectFormPanelSection.buildList(
                           panels: widget.readOnly
-                              ? _definition!.panels
+                              ? _definition!.visiblePanels()
                               : _definition!.panelsForCreate(),
                           fieldBuilder: _buildField,
                         ),

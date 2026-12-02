@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/config/fieldwork_mode.dart';
 import 'project_form_models.dart';
 
 /// Colonne du layout (référence un champ par `fieldId`).
@@ -8,11 +9,15 @@ class ProjectFormLayoutColumn {
     required this.fieldId,
     this.isRequired = false,
     this.isReadOnly = false,
+    this.isFieldwork = true,
   });
 
   final int fieldId;
   final bool isRequired;
   final bool isReadOnly;
+
+  /// Champ affiché sur le terrain (`fieldwork` du layout ; absent = affiché).
+  final bool isFieldwork;
 }
 
 /// Panneau du formulaire (section UI avec titre + champs ordonnés).
@@ -37,11 +42,21 @@ class ProjectFormFieldSlot {
     required this.field,
     required this.isRequired,
     required this.isReadOnly,
+    this.isFieldwork = true,
   });
 
   final ProjectFormField field;
   final bool isRequired;
   final bool isReadOnly;
+
+  /// Champ marqué « terrain » dans la config du formulaire. Un champ non
+  /// terrain reste stocké et synchronisé : seul son affichage change.
+  final bool isFieldwork;
+
+  /// Affiché à l'écran : champ terrain, ou obligatoire (sinon la saisie
+  /// serait bloquée), ou tout si le mode complet est actif.
+  bool get isVisible =>
+      !FieldworkMode.onlyFieldwork || isFieldwork || isRequired;
 
   /// Champ grisé / non saisissable à la création.
   bool get isDisabledOnCreate => isReadOnly || field.isDisabledOnCreate;
@@ -239,6 +254,8 @@ class ProjectFormLayoutParser {
       field: field,
       isRequired: layoutRequired || field.isRequired,
       isReadOnly: col['isReadOnly'] == true,
+      // Absent = affiché (serveur ancien, layout en cache d'avant le flag).
+      isFieldwork: col['fieldwork'] != false,
     );
   }
 

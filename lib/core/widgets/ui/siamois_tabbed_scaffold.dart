@@ -196,7 +196,7 @@ class SiamoisDetailTabPadding extends StatelessWidget {
   }
 }
 
-/// Onglet d'une liste d'entités, comme sur le web : icône de l'entité,
+/// Onglet d'une liste d'entités : icône de l'entité (sans sa couleur),
 /// libellé et compteur dans une pastille grise.
 class SiamoisEntityCountTab extends StatelessWidget {
   const SiamoisEntityCountTab({
@@ -216,7 +216,13 @@ class SiamoisEntityCountTab extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(kind.icon, size: 18, color: kind.color),
+          // Sans couleur d'entité : l'icône prend celle du libellé de l'onglet
+          // (sélectionné / non sélectionné).
+          Icon(
+            kind.icon,
+            size: 18,
+            color: DefaultTextStyle.of(context).style.color,
+          ),
           const SizedBox(width: 6),
           Text(label),
           const SizedBox(width: 6),

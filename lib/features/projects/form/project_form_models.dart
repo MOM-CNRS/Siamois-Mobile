@@ -209,8 +209,7 @@ class ProjectFormField {
     }
 
     final valueBinding = (map['valueBinding'] as String?)?.trim();
-    final answerType =
-        (map['answerType'] as String?) ?? ProjectAnswerType.text;
+    final answerType = (map['answerType'] as String?) ?? ProjectAnswerType.text;
     final normalized = ProjectAnswerType.normalize(answerType);
     return ProjectFormField(
       key: key,
@@ -282,8 +281,9 @@ class ProjectFormDefinition {
   List<ProjectFormPanelLayout> panelsWithoutCodeField() {
     final out = <ProjectFormPanelLayout>[];
     for (final panel in panels) {
-      final slots =
-          panel.slots.where((slot) => !isCodeFieldHidden(slot.field)).toList();
+      final slots = panel.slots
+          .where((slot) => slot.isVisible && !isCodeFieldHidden(slot.field))
+          .toList();
       if (slots.isEmpty) continue;
       out.add(
         ProjectFormPanelLayout(
@@ -295,6 +295,11 @@ class ProjectFormDefinition {
       );
     }
     return out;
+  }
+
+  /// Panneaux à afficher : champs masqués (non terrain) exclus.
+  List<ProjectFormPanelLayout> visiblePanels() {
+    return _filterPanels((slot) => true);
   }
 
   /// Panneaux pour la création : identifiant inclus, champs désactivés exclus.
@@ -314,7 +319,8 @@ class ProjectFormDefinition {
   ) {
     final out = <ProjectFormPanelLayout>[];
     for (final panel in panels) {
-      final slots = panel.slots.where(keep).toList();
+      final slots =
+          panel.slots.where((slot) => slot.isVisible && keep(slot)).toList();
       if (slots.isEmpty) continue;
       out.add(
         ProjectFormPanelLayout(
@@ -440,7 +446,8 @@ class DocumentOption {
     final map = Map<String, dynamic>.from(raw);
     final id = (map['resourceId'] ?? map['id'])?.toString().trim();
     if (id == null || id.isEmpty) return null;
-    final label = (map['label'] ?? map['title'] ?? map['fileName'] ?? map['name'])
+    final label =
+        (map['label'] ?? map['title'] ?? map['fileName'] ?? map['name'])
             ?.toString()
             .trim();
     return DocumentOption(

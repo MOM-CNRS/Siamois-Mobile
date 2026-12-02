@@ -70,14 +70,22 @@ abstract final class RecordingUnitDetailMapper {
 
     for (final panel in definition.panels) {
       if (panel.slots.isEmpty) continue;
-      rows.add(RecordingUnitDetailRow.section(panel.displayTitle));
+      final panelRows = <RecordingUnitDetailRow>[];
 
       for (final slot in panel.slots) {
         final formField = slot.field;
+        // Marqué utilisé même masqué : sinon il réapparaîtrait dans « Autres ».
         used.add(formField.fieldId);
+        if (!slot.isVisible) continue;
         final entry = _entryForField(formField, apiFields);
-        rows.add(_rowForEntry(entry, detail.recordingUnit, vocab, peopleById));
+        panelRows
+            .add(_rowForEntry(entry, detail.recordingUnit, vocab, peopleById));
       }
+
+      // Une section dont tous les champs sont masqués n'est pas affichée.
+      if (panelRows.isEmpty) continue;
+      rows.add(RecordingUnitDetailRow.section(panel.displayTitle));
+      rows.addAll(panelRows);
     }
 
     final orphans = apiFields.values
